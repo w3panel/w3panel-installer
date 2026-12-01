@@ -10,11 +10,10 @@
 One command to install **W3Panel**, a self-hosted platform for deploying apps, databases and Docker Compose stacks, on a Linux server.
 
 ```bash
-curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh \
-  | sudo W3PANEL_REGISTRY_USER=<github-user> W3PANEL_REGISTRY_TOKEN=<token> sh
+curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh | sudo sh
 ```
 
-The W3Panel image is private, so the installer needs a GitHub token with `read:packages` for the account that can see it. Without one it stops before changing anything and says so.
+The W3Panel image (`ghcr.io/w3panel/w3panel`) is public, so no registry login is needed.
 
 That downloads the `w3panel` command for your server (x86_64 or arm64), checks its SHA-256 checksum, puts it in `/usr/local/bin`, and runs `w3panel install`. When it finishes, open `http://<your-server-ip>:3000` and create your admin account.
 
@@ -28,8 +27,8 @@ That downloads the `w3panel` command for your server (x86_64 or arm64), checks i
 ## What `w3panel install` does
 
 1. Checks the system and the required ports.
-2. Installs Docker if it's missing (Docker 28.5, or the newest your distribution offers).
-3. Logs in to the image registry with your token and pulls the W3Panel image. If that fails it stops here, before changing anything else.
+2. Installs Docker if it's missing (Docker 28.5, or the newest your distribution offers) and makes sure its daemon is running.
+3. Pulls the W3Panel image, logging in first if you passed a registry token (for a private registry or your own build). If the pull fails it uses a copy already on the server, or stops here before changing anything else.
 4. Starts Docker Swarm, or reuses it if it's already active.
 5. Creates the overlay network.
 6. Generates the database password and auth secret and stores them as Docker secrets.
@@ -55,7 +54,7 @@ Options for installing a specific version, using a private image registry, or se
 
 ```bash
 curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh \
-  | sudo W3PANEL_REGISTRY_USER=<user> W3PANEL_REGISTRY_TOKEN=<token> sh
+  | sudo W3PANEL_VERSION=v0.1.0 sh
 ```
 
 | Option | Environment variable | Default |
