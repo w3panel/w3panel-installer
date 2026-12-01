@@ -1,0 +1,82 @@
+name: Release
+
+# Builds the `w3panel` installer ahead of time (bun compile) for Linux x64 and arm64 and
+# publishes it with install.sh and SHA256SUMS as a GitHub release. Push a tag like v0.1.0
+# (matching INSTALLER_VERSION in src/config.ts), or run it by hand with a tag name.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Ahead-of-time compilation (`bun compile`) is only in Bun's canary builds so far, and
+      # it compiles for the machine it runs on, hence one native runner per architecture.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: canary
+
+      - name: Compile
+        run: |
+          bun --revision
+          bun compile src/main.ts --outfile "dist/w3panel-linux-${{ matrix.arch }}"
+          "./dist/w3panel-linux-${{ matrix.arch }}" version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w3panel-linux-${{ matrix.arch }}
+          path: dist/w3panel-linux-${{ matrix.arch }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check the tag matches the installer version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version=$(sed -n 's/^export const INSTALLER_VERSION = "\(.*\)";/\1/p' src/config.ts)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG doesn't match INSTALLER_VERSION $version in src/config.ts"
+            exit 1
+          fi
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cp install.sh dist/install.sh
+          cd dist
+          sha256sum w3panel-linux-* install.sh > SHA256SUMS
+          cat SHA256SUMS
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "W3Panel installer $TAG" --generate-notes --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" w3panel-linux-* install.sh SHA256SUMS --clobber

@@ -1,0 +1,87 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img src="assets/wordmark-light.svg" alt="W3Panel" width="360">
+  </picture>
+</p>
+
+# W3Panel installer
+
+One command to install **W3Panel**, a self-hosted platform for deploying apps, databases and Docker Compose stacks, on a Linux server.
+
+```bash
+curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh \
+  | sudo W3PANEL_REGISTRY_USER=<github-user> W3PANEL_REGISTRY_TOKEN=<token> sh
+```
+
+The W3Panel image is private, so the installer needs a GitHub token with `read:packages` for the account that can see it. Without one it stops before changing anything and says so.
+
+That downloads the `w3panel` command for your server (x86_64 or arm64), checks its SHA-256 checksum, puts it in `/usr/local/bin`, and runs `w3panel install`. When it finishes, open `http://<your-server-ip>:3000` and create your admin account.
+
+## Requirements
+
+- A Linux server (Ubuntu, Debian, or another distribution Docker supports), x86_64 or arm64
+- Root access
+- Ports 80, 443 and 3000 free
+- About 2 GB of RAM and 30 GB of disk
+
+## What `w3panel install` does
+
+1. Checks the system and the required ports.
+2. Installs Docker if it's missing (Docker 28.5, or the newest your distribution offers).
+3. Logs in to the image registry with your token and pulls the W3Panel image. If that fails it stops here, before changing anything else.
+4. Starts Docker Swarm, or reuses it if it's already active.
+5. Creates the overlay network.
+6. Generates the database password and auth secret and stores them as Docker secrets.
+7. Starts PostgreSQL.
+8. Starts the W3Panel service.
+9. Starts Traefik on ports 80 and 443 once the panel has written its configuration.
+10. Waits for the dashboard to answer and prints its address.
+
+Running it again on a server that already has W3Panel stops before changing anything.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `w3panel install` | Install W3Panel on this server |
+| `w3panel update [--version <tag>]` | Pull an image tag (default `latest`) and switch the running panel to it |
+| `w3panel status` | Show the services and whether the dashboard answers |
+| `w3panel reset-password` | Reset the admin password |
+| `w3panel uninstall [--purge]` | Remove the services. `--purge` also deletes the database, volumes and configuration |
+| `w3panel version` | Print the installer version |
+
+Options for installing a specific version, using a private image registry, or setting the Swarm address are listed in `w3panel --help`. Each has an environment variable too, for example:
+
+```bash
+curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh \
+  | sudo W3PANEL_REGISTRY_USER=<user> W3PANEL_REGISTRY_TOKEN=<token> sh
+```
+
+| Option | Environment variable | Default |
+|---|---|---|
+| `--version <tag>` | `W3PANEL_VERSION` | `latest` |
+| `--image <repository>` | `W3PANEL_IMAGE` | `ghcr.io/w3panel/w3panel` |
+| `--registry-user <name>` | `W3PANEL_REGISTRY_USER` | |
+| `--registry-token <token>` | `W3PANEL_REGISTRY_TOKEN` | |
+| `--advertise-addr <ip>` | `ADVERTISE_ADDR` | first private IP, else the public IP |
+| `--swarm-init-args <args>` | `DOCKER_SWARM_INIT_ARGS` | |
+| `--dnsrr` | `ENDPOINT_MODE=dnsrr` | on automatically in Proxmox LXC |
+
+The install log is written to `/var/log/w3panel-install.log`.
+
+## Building
+
+The installer is TypeScript compiled ahead of time to native code with [Bun](https://bun.com/docs/compiler/aot) (`bun compile`), so the released file runs without Bun or Node.js installed. Ahead-of-time compilation is currently only in Bun's canary builds:
+
+```bash
+bun upgrade --canary
+bun compile src/main.ts --outfile dist/w3panel   # also type checks
+./dist/w3panel --help
+```
+
+`bun compile` builds for the machine it runs on, so the release workflow builds on native x86_64 and arm64 runners. To release, set `INSTALLER_VERSION` in `src/config.ts`, then push a matching tag (`v0.1.0`). The workflow attaches both binaries, `install.sh` and `SHA256SUMS` to the GitHub release.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

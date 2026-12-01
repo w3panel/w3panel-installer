@@ -1,0 +1,13 @@
+{
+	"name": "w3panel-installer",
+	"version": "0.2.0",
+	"private": true,
+	"license": "Apache-2.0",
+	"type": "module",
+	"bin": "src/main.ts",
+	"scripts": {
+		"build": "bun compile src/main.ts --outfile dist/w3panel",
+		"check": "bun check --aot src/main.ts",
+		"dev": "bun src/main.ts"
+	}
+}
