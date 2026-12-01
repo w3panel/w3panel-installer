@@ -1,6 +1,6 @@
 import { unlinkSync, writeFileSync } from "node:fs";
 import { DOCKER_VERSION, type Options, registryHost } from "./config";
-import { commandExists, ok, output, run } from "./system";
+import { commandExists, ok, output, run, sleep } from "./system";
 import { InstallError } from "./ui";
 
 export async function dockerVersion(): Promise<string> {
@@ -37,6 +37,18 @@ export async function installDocker(): Promise<string> {
 	} finally {
 		unlinkSync(script);
 	}
+}
+
+/** Starts the Docker daemon if it doesn't answer, and reports whether it answers afterwards. */
+export async function ensureDockerRunning(): Promise<boolean> {
+	if (await ok(["docker", "info"])) return true;
+	if (commandExists("systemctl")) await run(["systemctl", "start", "docker"]);
+	else if (commandExists("service")) await run(["service", "docker", "start"]);
+	for (let attempt = 0; attempt < 15; attempt++) {
+		if (await ok(["docker", "info"])) return true;
+		await sleep(1000);
+	}
+	return false;
 }
 
 export async function swarmState(): Promise<string> {

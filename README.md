@@ -48,7 +48,7 @@ Running it again on a server that already has W3Panel stops before changing anyt
 | `w3panel update [--version <tag>]` | Pull an image tag (default `latest`) and switch the running panel to it |
 | `w3panel status` | Show the services and whether the dashboard answers |
 | `w3panel reset-password` | Reset the admin password |
-| `w3panel uninstall [--purge]` | Remove the services. `--purge` also deletes the database, volumes and configuration |
+| `w3panel uninstall [--purge]` | Remove the services and keep the data, so a later install picks it up. `--purge` also deletes the database, volumes, secrets and configuration |
 | `w3panel version` | Print the installer version |
 
 Options for installing a specific version, using a private image registry, or setting the Swarm address are listed in `w3panel --help`. Each has an environment variable too, for example:

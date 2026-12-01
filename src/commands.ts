@@ -17,6 +17,7 @@ import {
 import {
 	containerExists,
 	dockerVersion,
+	ensureDockerRunning,
 	installDocker,
 	networkExists,
 	pullImage,
@@ -88,12 +89,21 @@ export async function install(options: Options): Promise<void> {
 	steps.ok(osDescription());
 
 	steps.start("Docker");
+	let docker: string;
 	if (commandExists("docker")) {
-		steps.ok(`${await dockerVersion()} already installed`);
+		docker = `${await dockerVersion()} already installed`;
 	} else {
 		const installed = await installDocker();
-		steps.ok(`${await dockerVersion()} installed${installed === "latest" ? " (latest)" : ""}`);
+		docker = `${await dockerVersion()} installed${installed === "latest" ? " (latest)" : ""}`;
 	}
+	if (!(await ensureDockerRunning())) {
+		steps.fail(
+			new InstallError("Docker is installed but its daemon isn't running", [
+				"Start it with `systemctl start docker` (logs: `journalctl -u docker`) and run the installer again.",
+			]),
+		);
+	}
+	steps.ok(docker);
 
 	// Pull before changing anything else, so a private image without a token stops the
 	// install here with a clear message instead of leaving a service that can't start.
@@ -108,7 +118,7 @@ export async function install(options: Options): Promise<void> {
 		steps.fail(
 			new InstallError(`Could not pull ${image(options)}`, [
 				pulled.denied && !withAuth
-					? "The image is private. Pass a token with read:packages: W3PANEL_REGISTRY_USER=<user> W3PANEL_REGISTRY_TOKEN=<token>."
+					? "The image is private or doesn't exist. For a private image, pass a token with read:packages: W3PANEL_REGISTRY_USER=<user> W3PANEL_REGISTRY_TOKEN=<token>."
 					: "Check the image name and tag, the token, and that this server can reach the registry.",
 			]),
 		);
@@ -349,16 +359,19 @@ export async function update(options: Options): Promise<void> {
 	steps.start(`Pulling ${image(options)}`);
 	const withAuth = await registryLogin(options);
 	const pulled = await pullImage(image(options));
-	if (!pulled.ok) {
+	if (pulled.ok) {
+		steps.ok();
+	} else if (await ok(["docker", "image", "inspect", image(options)])) {
+		steps.warn("couldn't pull it, using the copy already on this server");
+	} else {
 		steps.fail(
 			new InstallError(`Could not pull ${image(options)}`, [
 				pulled.denied && !withAuth
-					? "The image is private. Pass a token with read:packages: W3PANEL_REGISTRY_USER=<user> W3PANEL_REGISTRY_TOKEN=<token>."
+					? "The image is private or doesn't exist. For a private image, pass a token with read:packages: W3PANEL_REGISTRY_USER=<user> W3PANEL_REGISTRY_TOKEN=<token>."
 					: "Check the tag, the token, and that this server can reach the registry.",
 			]),
 		);
 	}
-	steps.ok();
 
 	steps.start("Updating the panel service");
 	const updated = await ok([
@@ -409,13 +422,13 @@ export async function uninstall(options: Options): Promise<void> {
 		steps.warn("some containers are still stopping");
 	}
 
-	steps.start("Removing network and secrets");
+	steps.start("Removing network");
 	await run(["docker", "network", "rm", NETWORK]);
-	await run(["docker", "secret", "rm", POSTGRES_SECRET, AUTH_SECRET]);
 	steps.ok();
 
 	if (options.purge) {
 		steps.start("Deleting data");
+		await run(["docker", "secret", "rm", POSTGRES_SECRET, AUTH_SECRET]);
 		const removed = await ok(["docker", "volume", "rm", ...VOLUMES]);
 		rmSync(CONFIG_DIR, { recursive: true, force: true });
 		if (removed) {
@@ -425,7 +438,7 @@ export async function uninstall(options: Options): Promise<void> {
 		}
 	}
 	console.log(`\n  ${green(bold("✓ W3Panel has been removed"))}`);
-	if (!options.purge) console.log(`    ${dim("Data volumes and configuration were kept; use --purge to delete them.")}`);
+	if (!options.purge) console.log(`    ${dim("Data volumes, secrets and configuration were kept; use --purge to delete them.")}`);
 	console.log("");
 }
 
