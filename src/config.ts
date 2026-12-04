@@ -1,4 +1,4 @@
-export const INSTALLER_VERSION = "0.2.1";
+export const INSTALLER_VERSION = "0.3.0";
 
 export const BRAND = "W3Panel";
 export const CLI = "w3panel";
