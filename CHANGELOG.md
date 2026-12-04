@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.2.2
 
 - README: new logo, and a section on what to do after installing (Servers, Integrations, docs).
 - The installer still installs the `latest` panel image unless you pass `--version` or `W3PANEL_VERSION`. The default is not pinned, so this release works with panel v0.2.0 and its new navigation without changes.
