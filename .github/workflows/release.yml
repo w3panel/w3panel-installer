@@ -77,6 +77,6 @@ jobs:
           sha256sum w3panel-linux-* install.sh > SHA256SUMS
           cat SHA256SUMS
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "WTree Cloud installer $TAG" --generate-notes --target "$GITHUB_SHA"
+            gh release create "$TAG" --title "wtree Cloud installer $TAG" --generate-notes --target "$GITHUB_SHA"
           fi
           gh release upload "$TAG" w3panel-linux-* install.sh SHA256SUMS --clobber

@@ -1,6 +1,6 @@
-export const INSTALLER_VERSION = "0.2.2";
+export const INSTALLER_VERSION = "0.2.3";
 
-export const BRAND = "WTree Cloud";
+export const BRAND = "wtree Cloud";
 export const CLI = "w3panel";
 export const DEFAULT_IMAGE = "ghcr.io/w3panel/w3panel";
 export const DOCKER_VERSION = "28.5.0";

@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.3
 
-- Renamed the product to WTree Cloud, a TechNewWings product, in the installer's output, help, README and logo. The npm package is now `@wtree/cloud-installer` and the docs link is cloud.technewwings.com.
+- Installs panel v0.2.3 by default through `latest`, the first image published as wtree Cloud.
+- Renamed the product to wtree Cloud, a TechNewWings product, in the installer's output, help, README and logo. The npm package is now `@wtree/cloud-installer` and the docs link is cloud.technewwings.com.
 - Nothing on existing servers changes: the `w3panel` command, the `w3panel` Docker service, `/etc/w3panel`, the `W3PANEL_*` variables and the `ghcr.io/w3panel/w3panel` image keep their names.
 
 ## 0.2.2
