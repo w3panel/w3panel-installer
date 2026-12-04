@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-    <img src="assets/wordmark-light.svg" alt="W3Panel" width="360">
-  </picture>
+  <img src="https://raw.githubusercontent.com/w3panel/w3panel-installer/main/assets/logo-wide.png" alt="W3Panel" width="360">
 </p>
 
 # W3Panel installer
@@ -16,6 +13,16 @@ curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download
 The W3Panel image (`ghcr.io/w3panel/w3panel`) is public, so no registry login is needed.
 
 That downloads the `w3panel` command for your server (x86_64 or arm64), checks its SHA-256 checksum, puts it in `/usr/local/bin`, and runs `w3panel install`. When it finishes, open `http://<your-server-ip>:3000` and create your admin account.
+
+## After installing
+
+The dashboard opens on your projects. To get going:
+
+1. Open **Servers** and add the servers you want to deploy to. Each server has its own page.
+2. Open **Integrations** and connect your Git provider (GitHub, GitLab, Gitea or Bitbucket).
+3. Create a project and deploy a service from a repository, an image or a Compose file.
+
+Settings has the panel-wide options. The full guide is at <https://w3panel.technewwings.com/docs>.
 
 ## Requirements
 
