@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs WTree Cloud: downloads the `w3panel` command for this server and runs `w3panel install`.
+# Installs wtree Cloud: downloads the `w3panel` command for this server and runs `w3panel install`.
 #
 #   curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh | sudo sh
 #
@@ -17,14 +17,14 @@ fail() {
     exit 1
 }
 
-[ "$(uname -s)" = "Linux" ] || fail "WTree Cloud installs on Linux servers only."
+[ "$(uname -s)" = "Linux" ] || fail "wtree Cloud installs on Linux servers only."
 [ "$(id -u)" = "0" ] || fail "Run this as root, e.g. with: curl ... | sudo sh"
 command -v curl >/dev/null 2>&1 || fail "curl is required."
 
 case "$(uname -m)" in
     x86_64 | amd64) arch="x64" ;;
     aarch64 | arm64) arch="arm64" ;;
-    *) fail "Unsupported CPU architecture: $(uname -m). WTree Cloud supports x86_64 and arm64." ;;
+    *) fail "Unsupported CPU architecture: $(uname -m). wtree Cloud supports x86_64 and arm64." ;;
 esac
 
 if [ -n "${W3PANEL_INSTALLER_VERSION:-}" ]; then
@@ -37,7 +37,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 file="w3panel-linux-$arch"
-printf 'Downloading the WTree Cloud installer (%s)...\n' "$arch"
+printf 'Downloading the wtree Cloud installer (%s)...\n' "$arch"
 curl -fsSL "$base/$file" -o "$tmp/$file" || fail "Could not download $base/$file"
 curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS" || fail "Could not download $base/SHA256SUMS"
 

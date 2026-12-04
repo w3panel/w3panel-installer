@@ -47,8 +47,8 @@ import { blue, bold, dim, getLogPath, green, InstallError, red, Steps, yellow } 
 
 function requireLinuxRoot(options: Options): void {
 	if (process.platform !== "linux") {
-		throw new InstallError("WTree Cloud must be installed on Linux", [
-			"Run this on the server you want to install WTree Cloud on.",
+		throw new InstallError("wtree Cloud must be installed on Linux", [
+			"Run this on the server you want to install wtree Cloud on.",
 		]);
 	}
 	if (!isRoot()) {
@@ -72,7 +72,7 @@ export async function install(options: Options): Promise<void> {
 	requireLinuxRoot(options);
 	if (commandExists("docker") && (await serviceExists(SERVICE))) {
 		steps.fail(
-			new InstallError("WTree Cloud is already installed on this server", [
+			new InstallError("wtree Cloud is already installed on this server", [
 				"Use `w3panel update` to change version, or `w3panel uninstall` first.",
 			]),
 		);
@@ -81,7 +81,7 @@ export async function install(options: Options): Promise<void> {
 		if (await portInUse(port)) {
 			steps.fail(
 				new InstallError(`Something is already using port ${port}`, [
-					"WTree Cloud needs ports 80, 443 and 3000. Stop that service and try again.",
+					"wtree Cloud needs ports 80, 443 and 3000. Stop that service and try again.",
 				]),
 			);
 		}
@@ -210,7 +210,7 @@ export async function install(options: Options): Promise<void> {
 		startFailed = true;
 	}
 
-	steps.start("WTree Cloud");
+	steps.start("wtree Cloud");
 	const created = await ok([
 		"docker",
 		"service",
@@ -304,7 +304,7 @@ export async function install(options: Options): Promise<void> {
 
 	steps.start("Waiting for the dashboard");
 	if (startFailed) {
-		steps.warn("skipped, WTree Cloud didn't start");
+		steps.warn("skipped, wtree Cloud didn't start");
 	} else if (await waitForHealth(240_000)) {
 		steps.ok("http://127.0.0.1:3000 is up");
 	} else {
@@ -316,22 +316,22 @@ export async function install(options: Options): Promise<void> {
 	const took = Math.round((Date.now() - started) / 1000);
 	console.log("");
 	if (startFailed) {
-		console.log(`  ${red(bold("✗ Installation finished, but WTree Cloud did not start"))}  ${dim(`took ${took}s`)}`);
+		console.log(`  ${red(bold("✗ Installation finished, but wtree Cloud did not start"))}  ${dim(`took ${took}s`)}`);
 		console.log(`    Details are in ${bold(getLogPath() || "the log")}.\n`);
 		process.exitCode = 1;
 		return;
 	}
 	const headline =
 		steps.warnings === 0
-			? green(bold("✓ WTree Cloud is installed"))
-			: yellow(bold(`⚠ WTree Cloud is installed, with ${steps.warnings} warning(s)`));
+			? green(bold("✓ wtree Cloud is installed"))
+			: yellow(bold(`⚠ wtree Cloud is installed, with ${steps.warnings} warning(s)`));
 	console.log(`  ${headline}  ${dim(`${image(options)}, took ${took}s`)}\n`);
 	console.log(`    Open the dashboard   ${blue(bold(`http://${formatHost(publicAddress || "<your-server-ip>")}:3000`))}`);
 	if (privateAddress && privateAddress !== publicAddress) {
 		console.log(`    On the same network  ${blue(`http://${privateAddress}:3000`)}`);
 	}
 	console.log(`\n    ${dim("Create your admin account there.")}\n`);
-	console.log(`    ${dim("WTree Cloud — a TechNewWings product · https://technewwings.com")}\n`);
+	console.log(`    ${dim("wtree Cloud — a TechNewWings product · https://technewwings.com")}\n`);
 }
 
 async function waitForHealth(timeoutMs: number): Promise<boolean> {
@@ -354,7 +354,7 @@ export async function update(options: Options): Promise<void> {
 	const steps = new Steps(3);
 	requireLinuxRoot(options);
 	if (!(await serviceExists(SERVICE))) {
-		throw new InstallError("WTree Cloud isn't installed on this server", ["Run `w3panel install` first."]);
+		throw new InstallError("wtree Cloud isn't installed on this server", ["Run `w3panel install` first."]);
 	}
 
 	steps.start(`Pulling ${image(options)}`);
@@ -394,15 +394,15 @@ export async function update(options: Options): Promise<void> {
 	steps.start("Waiting for the dashboard");
 	if (await waitForHealth(240_000)) steps.ok("up");
 	else steps.warn("not answering yet; check `w3panel status`");
-	console.log(`\n  ${green(bold(`✓ WTree Cloud is running ${image(options)}`))}\n`);
+	console.log(`\n  ${green(bold(`✓ wtree Cloud is running ${image(options)}`))}\n`);
 }
 
 export async function uninstall(options: Options): Promise<void> {
 	requireLinuxRoot(options);
 	if (!options.yes) {
 		const what = options.purge
-			? "WTree Cloud, its database, its volumes and /etc/w3panel (all WTree Cloud data)"
-			: "the WTree Cloud, PostgreSQL and Traefik services (data volumes are kept)";
+			? "wtree Cloud, its database, its volumes and /etc/w3panel (all wtree Cloud data)"
+			: "the wtree Cloud, PostgreSQL and Traefik services (data volumes are kept)";
 		process.stdout.write(`This removes ${what}. Type "yes" to continue: `);
 		const answer = (await readLine()).trim();
 		if (answer !== "yes") {
@@ -438,7 +438,7 @@ export async function uninstall(options: Options): Promise<void> {
 			steps.warn(`configuration deleted, but some volumes are still in use; run \`docker volume rm ${VOLUMES.join(" ")}\` later`);
 		}
 	}
-	console.log(`\n  ${green(bold("✓ WTree Cloud has been removed"))}`);
+	console.log(`\n  ${green(bold("✓ wtree Cloud has been removed"))}`);
 	if (!options.purge) console.log(`    ${dim("Data volumes, secrets and configuration were kept; use --purge to delete them.")}`);
 	console.log("");
 }
@@ -470,7 +470,7 @@ async function readLine(): Promise<string> {
 
 export async function status(): Promise<void> {
 	if (!commandExists("docker")) {
-		console.log("Docker isn't installed, so WTree Cloud isn't either.");
+		console.log("Docker isn't installed, so wtree Cloud isn't either.");
 		process.exitCode = 1;
 		return;
 	}
@@ -491,7 +491,7 @@ export async function status(): Promise<void> {
 		"--format",
 		"{{.Names}}\t{{.Status}}\t{{.Image}}",
 	]);
-	console.log(services || "No WTree Cloud services found.");
+	console.log(services || "No wtree Cloud services found.");
 	if (traefik) console.log(traefik);
 	const healthy = await waitForHealth(1);
 	console.log(`Dashboard: ${healthy ? green("up") : red("not answering")} on port 3000`);
