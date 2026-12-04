@@ -1,16 +1,18 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/w3panel/w3panel-installer/main/assets/logo-wide.png" alt="W3Panel" width="360">
+  <img src="https://raw.githubusercontent.com/w3panel/w3panel-installer/main/assets/logo-wide.png" alt="WTree Cloud" width="360">
 </p>
 
-# W3Panel installer
+# WTree Cloud installer
 
-One command to install **W3Panel**, a self-hosted platform for deploying apps, databases and Docker Compose stacks, on a Linux server.
+*WTree Cloud — a [TechNewWings](https://technewwings.com) product.*
+
+One command to install **WTree Cloud**, a self-hosted platform for deploying apps, databases and Docker Compose stacks, on a Linux server.
 
 ```bash
 curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh | sudo sh
 ```
 
-The W3Panel image (`ghcr.io/w3panel/w3panel`) is public, so no registry login is needed.
+The WTree Cloud image (`ghcr.io/w3panel/w3panel`) is public, so no registry login is needed.
 
 That downloads the `w3panel` command for your server (x86_64 or arm64), checks its SHA-256 checksum, puts it in `/usr/local/bin`, and runs `w3panel install`. When it finishes, open `http://<your-server-ip>:3000` and create your admin account.
 
@@ -22,7 +24,7 @@ The dashboard opens on your projects. To get going:
 2. Open **Integrations** and connect your Git provider (GitHub, GitLab, Gitea or Bitbucket).
 3. Create a project and deploy a service from a repository, an image or a Compose file.
 
-Settings has the panel-wide options. The full guide is at <https://w3panel.technewwings.com/docs>.
+Settings has the panel-wide options. The full guide is at <https://cloud.technewwings.com/docs>.
 
 ## Requirements
 
@@ -35,22 +37,22 @@ Settings has the panel-wide options. The full guide is at <https://w3panel.techn
 
 1. Checks the system and the required ports.
 2. Installs Docker if it's missing (Docker 28.5, or the newest your distribution offers) and makes sure its daemon is running.
-3. Pulls the W3Panel image, logging in first if you passed a registry token (for a private registry or your own build). If the pull fails it uses a copy already on the server, or stops here before changing anything else.
+3. Pulls the WTree Cloud image, logging in first if you passed a registry token (for a private registry or your own build). If the pull fails it uses a copy already on the server, or stops here before changing anything else.
 4. Starts Docker Swarm, or reuses it if it's already active.
 5. Creates the overlay network.
 6. Generates the database password and auth secret and stores them as Docker secrets.
 7. Starts PostgreSQL.
-8. Starts the W3Panel service.
+8. Starts the WTree Cloud service.
 9. Starts Traefik on ports 80 and 443 once the panel has written its configuration.
 10. Waits for the dashboard to answer and prints its address.
 
-Running it again on a server that already has W3Panel stops before changing anything.
+Running it again on a server that already has WTree Cloud stops before changing anything.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `w3panel install` | Install W3Panel on this server |
+| `w3panel install` | Install WTree Cloud on this server |
 | `w3panel update [--version <tag>]` | Pull an image tag (default `latest`) and switch the running panel to it |
 | `w3panel status` | Show the services and whether the dashboard answers |
 | `w3panel reset-password` | Reset the admin password |
