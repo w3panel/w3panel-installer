@@ -1,7 +1,7 @@
 export const INSTALLER_VERSION = "0.2.3";
 
 export const BRAND = "wtree Cloud";
-export const CLI = "w3panel";
+export const CLI = "wtree-cloud";
 export const DEFAULT_IMAGE = "ghcr.io/w3panel/w3panel";
 export const DOCKER_VERSION = "28.5.0";
 // Keep in step with TRAEFIK_VERSION in the panel's packages/server/src/setup/traefik-setup.ts.

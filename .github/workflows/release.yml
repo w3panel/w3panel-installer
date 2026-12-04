@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the `w3panel` installer ahead of time (bun compile) for Linux x64 and arm64 and
+# Builds the `wtree-cloud` installer ahead of time (bun compile) for Linux x64 and arm64 and
 # publishes it with install.sh and SHA256SUMS as a GitHub release. Push a tag like v0.1.0
 # (matching INSTALLER_VERSION in src/config.ts), or run it by hand with a tag name.
 
@@ -38,13 +38,13 @@ jobs:
       - name: Compile
         run: |
           bun --revision
-          bun compile src/main.ts --outfile "dist/w3panel-linux-${{ matrix.arch }}"
-          "./dist/w3panel-linux-${{ matrix.arch }}" version
+          bun compile src/main.ts --outfile "dist/wtree-cloud-linux-${{ matrix.arch }}"
+          "./dist/wtree-cloud-linux-${{ matrix.arch }}" version
 
       - uses: actions/upload-artifact@v4
         with:
-          name: w3panel-linux-${{ matrix.arch }}
-          path: dist/w3panel-linux-${{ matrix.arch }}
+          name: wtree-cloud-linux-${{ matrix.arch }}
+          path: dist/wtree-cloud-linux-${{ matrix.arch }}
 
   release:
     needs: build
@@ -74,9 +74,11 @@ jobs:
         run: |
           cp install.sh dist/install.sh
           cd dist
-          sha256sum w3panel-linux-* install.sh > SHA256SUMS
+          # The command was called w3panel before 0.2.4; keep those asset names for old links.
+          for f in wtree-cloud-linux-*; do cp "$f" "w3panel-linux-${f#wtree-cloud-linux-}"; done
+          sha256sum wtree-cloud-linux-* w3panel-linux-* install.sh > SHA256SUMS
           cat SHA256SUMS
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "wtree Cloud installer $TAG" --generate-notes --target "$GITHUB_SHA"
           fi
-          gh release upload "$TAG" w3panel-linux-* install.sh SHA256SUMS --clobber
+          gh release upload "$TAG" wtree-cloud-linux-* w3panel-linux-* install.sh SHA256SUMS --clobber
