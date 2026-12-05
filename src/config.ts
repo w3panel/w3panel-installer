@@ -1,4 +1,4 @@
-export const INSTALLER_VERSION = "0.2.3";
+export const INSTALLER_VERSION = "0.2.4";
 
 export const BRAND = "wtree Cloud";
 export const CLI = "wtree-cloud";

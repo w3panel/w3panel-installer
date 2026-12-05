@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.4
 
 - The command is now `wtree-cloud`. `w3panel` stays as a link to it, so existing servers and scripts keep working.
 - Running the install command on a server that already runs wtree Cloud now only updates the command, and says to run `wtree-cloud update`. Before, it stopped with "already installed".
