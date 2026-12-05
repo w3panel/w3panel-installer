@@ -1,5 +1,6 @@
 #!/bin/sh
-# Installs wtree Cloud: downloads the `w3panel` command for this server and runs `w3panel install`.
+# Installs wtree Cloud: downloads the `wtree-cloud` command for this server and runs `wtree-cloud install`.
+# On a server that already runs wtree Cloud it only replaces the command; run `wtree-cloud update` then.
 #
 #   curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh | sudo sh
 #
@@ -36,7 +37,7 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-file="w3panel-linux-$arch"
+file="wtree-cloud-linux-$arch"
 printf 'Downloading the wtree Cloud installer (%s)...\n' "$arch"
 curl -fsSL "$base/$file" -o "$tmp/$file" || fail "Could not download $base/$file"
 curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS" || fail "Could not download $base/SHA256SUMS"
@@ -50,7 +51,15 @@ else
 fi
 [ "$expected" = "$actual" ] || fail "Checksum mismatch for $file; the download may be corrupted."
 
-install -m 0755 "$tmp/$file" "$BIN_DIR/w3panel"
-printf 'Installed %s/w3panel\n' "$BIN_DIR"
+install -m 0755 "$tmp/$file" "$BIN_DIR/wtree-cloud"
+# Servers set up before the rename, and scripts written for them, call `w3panel`.
+ln -sf wtree-cloud "$BIN_DIR/w3panel"
+printf 'Installed %s/wtree-cloud (also available as w3panel)\n' "$BIN_DIR"
 
-exec "$BIN_DIR/w3panel" install "$@"
+if command -v docker >/dev/null 2>&1 && docker service inspect w3panel >/dev/null 2>&1; then
+    printf 'wtree Cloud is already installed here, so only the command was updated.\n'
+    printf 'Run `wtree-cloud update` to update the panel.\n'
+    exit 0
+fi
+
+exec "$BIN_DIR/wtree-cloud" install "$@"

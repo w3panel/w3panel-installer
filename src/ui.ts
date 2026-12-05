@@ -21,7 +21,7 @@ export function openLog(command: string): string {
 		try {
 			if (!existsSync(path)) writeFileSync(path, "");
 			chmodSync(path, 0o600);
-			appendFileSync(path, `\n===== ${new Date().toISOString()}: w3panel ${command} =====\n`);
+			appendFileSync(path, `\n===== ${new Date().toISOString()}: wtree-cloud ${command} =====\n`);
 			logPath = path;
 			return path;
 		} catch {

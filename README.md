@@ -14,7 +14,7 @@ curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download
 
 The wtree Cloud image (`ghcr.io/w3panel/w3panel`) is public, so no registry login is needed.
 
-That downloads the `w3panel` command for your server (x86_64 or arm64), checks its SHA-256 checksum, puts it in `/usr/local/bin`, and runs `w3panel install`. When it finishes, open `http://<your-server-ip>:3000` and create your admin account.
+That downloads the `wtree-cloud` command for your server (x86_64 or arm64), checks its SHA-256 checksum, puts it in `/usr/local/bin`, and runs `wtree-cloud install`. When it finishes, open `http://<your-server-ip>:3000` and create your admin account.
 
 ## After installing
 
@@ -33,7 +33,7 @@ Settings has the panel-wide options. The full guide is at <https://cloud.technew
 - Ports 80, 443 and 3000 free
 - About 2 GB of RAM and 30 GB of disk
 
-## What `w3panel install` does
+## What `wtree-cloud install` does
 
 1. Checks the system and the required ports.
 2. Installs Docker if it's missing (Docker 28.5, or the newest your distribution offers) and makes sure its daemon is running.
@@ -52,14 +52,16 @@ Running it again on a server that already has wtree Cloud stops before changing 
 
 | Command | What it does |
 |---|---|
-| `w3panel install` | Install wtree Cloud on this server |
-| `w3panel update [--version <tag>]` | Pull an image tag (default `latest`) and switch the running panel to it |
-| `w3panel status` | Show the services and whether the dashboard answers |
-| `w3panel reset-password` | Reset the admin password |
-| `w3panel uninstall [--purge]` | Remove the services and keep the data, so a later install picks it up. `--purge` also deletes the database, volumes, secrets and configuration |
-| `w3panel version` | Print the installer version |
+| `wtree-cloud install` | Install wtree Cloud on this server |
+| `wtree-cloud update [--version <tag>]` | Pull an image tag (default `latest`) and switch the running panel to it |
+| `wtree-cloud status` | Show the services and whether the dashboard answers |
+| `wtree-cloud reset-password` | Reset the admin password |
+| `wtree-cloud uninstall [--purge]` | Remove the services and keep the data, so a later install picks it up. `--purge` also deletes the database, volumes, secrets and configuration |
+| `wtree-cloud version` | Print the installer version |
 
-Options for installing a specific version, using a private image registry, or setting the Swarm address are listed in `w3panel --help`. Each has an environment variable too, for example:
+Servers installed before the rename have the same command as `w3panel`, and every command works under either name.
+
+Options for installing a specific version, using a private image registry, or setting the Swarm address are listed in `wtree-cloud --help`. Each has an environment variable too, for example:
 
 ```bash
 curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh \
@@ -78,14 +80,34 @@ curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download
 
 The install log is written to `/var/log/w3panel-install.log`.
 
+## Upgrading
+
+To update the panel, run:
+
+```bash
+sudo wtree-cloud update
+```
+
+That pulls `latest`, or the tag you pass with `--version`, and switches the running panel to it. Your data, domains and settings stay.
+
+To update the command itself, run the install command again:
+
+```bash
+curl -fsSL https://github.com/w3panel/w3panel-installer/releases/latest/download/install.sh | sudo sh
+```
+
+On a server that already runs wtree Cloud, it only replaces the command and doesn't touch the panel. It also links `w3panel` to the new command, so older servers and scripts keep working.
+
+Upgrades never rename anything on the server. The Docker services (`w3panel`, `w3panel-postgres`, `w3panel-traefik`), the `w3panel-network`, `/etc/w3panel`, the Docker secrets, the `W3PANEL_*` variables and the `ghcr.io/w3panel/w3panel` image keep their names.
+
 ## Building
 
 The installer is TypeScript compiled ahead of time to native code with [Bun](https://bun.com/docs/compiler/aot) (`bun compile`), so the released file runs without Bun or Node.js installed. Ahead-of-time compilation is currently only in Bun's canary builds:
 
 ```bash
 bun upgrade --canary
-bun compile src/main.ts --outfile dist/w3panel   # also type checks
-./dist/w3panel --help
+bun compile src/main.ts --outfile dist/wtree-cloud   # also type checks
+./dist/wtree-cloud --help
 ```
 
 `bun compile` builds for the machine it runs on, so the release workflow builds on native x86_64 and arm64 runners. To release, set `INSTALLER_VERSION` in `src/config.ts`, then push a matching tag (`v0.1.0`). The workflow attaches both binaries, `install.sh` and `SHA256SUMS` to the GitHub release.

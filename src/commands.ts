@@ -73,7 +73,7 @@ export async function install(options: Options): Promise<void> {
 	if (commandExists("docker") && (await serviceExists(SERVICE))) {
 		steps.fail(
 			new InstallError("wtree Cloud is already installed on this server", [
-				"Use `w3panel update` to change version, or `w3panel uninstall` first.",
+				"Use `wtree-cloud update` to change version, or `wtree-cloud uninstall` first.",
 			]),
 		);
 	}
@@ -308,7 +308,7 @@ export async function install(options: Options): Promise<void> {
 	} else if (await waitForHealth(240_000)) {
 		steps.ok("http://127.0.0.1:3000 is up");
 	} else {
-		steps.warn("not answering yet; check `w3panel status`");
+		steps.warn("not answering yet; check `wtree-cloud status`");
 	}
 
 	const publicAddress = options.advertiseAddr || (await publicIp());
@@ -354,7 +354,7 @@ export async function update(options: Options): Promise<void> {
 	const steps = new Steps(3);
 	requireLinuxRoot(options);
 	if (!(await serviceExists(SERVICE))) {
-		throw new InstallError("wtree Cloud isn't installed on this server", ["Run `w3panel install` first."]);
+		throw new InstallError("wtree Cloud isn't installed on this server", ["Run `wtree-cloud install` first."]);
 	}
 
 	steps.start(`Pulling ${image(options)}`);
@@ -393,7 +393,7 @@ export async function update(options: Options): Promise<void> {
 
 	steps.start("Waiting for the dashboard");
 	if (await waitForHealth(240_000)) steps.ok("up");
-	else steps.warn("not answering yet; check `w3panel status`");
+	else steps.warn("not answering yet; check `wtree-cloud status`");
 	console.log(`\n  ${green(bold(`✓ wtree Cloud is running ${image(options)}`))}\n`);
 }
 
